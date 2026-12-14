@@ -1,5 +1,4 @@
-
-.env
+﻿.env
 .venv/
 neo_users.db
 runs/
