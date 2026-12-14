@@ -247,9 +247,14 @@ def _http_get_json(url: str, headers: Optional[dict] = None) -> dict:
         return json.loads(resp.read().decode())
 
 
+def _public_base_url(request: Request) -> str:
+    proto = request.headers.get("x-forwarded-proto", request.url.scheme).split(",")[0].strip()
+    host = request.headers.get("x-forwarded-host", request.headers.get("host", "")).split(",")[0].strip()
+    return f"{proto}://{host}".rstrip("/") if host else str(request.base_url).rstrip("/")
+
 @router.get("/oauth/{provider}/login")
 def oauth_login(provider: str, request: Request):
-    base_url = str(request.base_url).rstrip("/")
+    base_url = _public_base_url(request)
     callback = f"{base_url}/auth/oauth/{provider}/callback"
 
     if provider == "google":
@@ -290,7 +295,7 @@ def oauth_login(provider: str, request: Request):
 
 @router.get("/oauth/{provider}/callback")
 def oauth_callback(provider: str, code: str, request: Request):
-    base_url = str(request.base_url).rstrip("/")
+    base_url = _public_base_url(request)
     callback = f"{base_url}/auth/oauth/{provider}/callback"
     gh_token = ""
 
